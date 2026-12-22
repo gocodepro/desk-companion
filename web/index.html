@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Companion</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="selector.css">
+</head>
+<body>
+  <button id="intro" aria-label="Skip startup animation">
+    <span id="greeting"><span>Hello,</span><span>I am <strong>Chauncy</strong></span></span>
+  </button>
+  <script>
+    // Never leave a black overlay if a script fails to load.
+    setTimeout(function () {
+      var intro = document.getElementById("intro");
+      if (intro && !intro.onclick) intro.parentNode.removeChild(intro);
+    }, 6000);
+  </script>
+  <button id="complete" hidden aria-live="polite" aria-label="ChatGPT task completed. Dismiss">
+    <span aria-hidden="true">&#10003;</span><strong>Task completed</strong><small>ChatGPT &middot; Just now</small>
+  </button>
+  <time id="clock"></time>
+  <button id="openFocus">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+      <circle cx="12" cy="14" r="8"/><path d="M9 2h6M12 2v4M18 8l2-2M12 10v4l2 2"/>
+    </svg><span id="focusLabel">Focus mode</span>
+  </button>
+  <button id="backFocus" hidden>&#8592; &nbsp; Focus mode</button>
+  <main aria-label="Companion">
+    <div id="face" role="img" aria-label="Two blinking robotic eyes">
+      <svg class="eye" viewBox="-50 -86 100 172" preserveAspectRatio="none" aria-hidden="true"></svg><svg class="eye" viewBox="-50 -86 100 172" preserveAspectRatio="none" aria-hidden="true"></svg>
+    </div>
+    <div id="controls">
+    <button id="previous" disabled aria-label="Previous">
+      <svg viewBox="0 0 24 24"><path d="M3 3V21 M20 4L7 12 20 20Z"/></svg>
+    </button>
+    <button id="playback" disabled aria-label="Play">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M6 3L21 12 6 21Z"/>
+      </svg>
+    </button>
+    <button id="next" disabled aria-label="Next">
+      <svg viewBox="0 0 24 24"><path d="M21 3V21 M4 4L17 12 4 20Z"/></svg>
+    </button>
+    </div>
+  <section id="media" aria-live="polite" hidden>
+    <div id="source">
+      <svg class="yt" viewBox="0 0 28 20"><rect width="28" height="20" rx="5" fill="red"/><path fill="white" d="M11 5L20 10 11 15Z"/></svg>
+      <svg class="sp" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#1ed760"/><path fill="none" stroke="black" stroke-width="2" stroke-linecap="round" d="M5 8Q13 5 20 9 M6 12Q12 10 18 13 M7 16Q12 14 17 17"/></svg>
+      <span id="service"></span>
+    </div>
+    <div id="title"></div>
+    <div id="artist"></div>
+    <div id="timeline" hidden><span id="elapsed"></span><div id="track"><div id="fill"></div></div><span id="duration"></span></div>
+  </section>
+    <section id="focusPanel" hidden aria-label="Focus timer">
+      <div id="dial" tabindex="0" role="slider" aria-label="Focus duration in minutes" aria-valuemin="1" aria-valuemax="60" aria-valuenow="25">
+        <svg viewBox="0 0 200 200" aria-hidden="true" id="marks"></svg>
+        <div id="knob"><i></i></div>
+      </div>
+      <output id="remaining" role="timer" aria-live="off">25:00</output>
+      <span id="hint" aria-live="polite">Rotate to set duration</span>
+      <button id="secondary">5 min break</button>
+      <button id="startFocus">Start focus</button>
+    </section>
+  </main>
+  <div id="volume" hidden>
+    <div class="volumeShell">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 9H7L12 5V19L7 15H3Z"/>
+        <path class="waves" d="M16 9Q19 12 16 15M19 6Q25 12 19 18"/>
+        <path class="mute" d="M16 10L21 15M21 10L16 15"/>
+      </svg>
+      <div class="volumeTicks"></div>
+      <div class="volumeRail"><div id="volumeFill"></div></div>
+      <output id="volumeValue" for="masterVolume"></output>
+    </div>
+    <input type="range" min="0" max="100" step="1" id="masterVolume" aria-label="Laptop volume" aria-orientation="vertical">
+  </div>
+  <footer>
+    <span id="status" role="status">Connecting</span>
+    <button id="expand" aria-label="Enter fullscreen" hidden>
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2 7V2H7 M13 2H18V7 M18 13V18H13 M7 18H2V13"/>
+      </svg>
+    </button>
+  </footer>
+  <div id="musicEdge" aria-hidden="true"></div>
+  <aside id="musicWheel" aria-hidden="true">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 0 Q148 50 0 100" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <div id="trackRows"></div>
+    <div id="wheelMessage"></div>
+  </aside>
+  <div id="musicFeedback" role="status" hidden></div>
+  <script src="motion.js"></script>
+  <script src="emotions.js"></script>
+  <script src="eyes.js"></script>
+  <script src="media.js"></script>
+  <script src="volume.js"></script>
+  <script src="app.js"></script>
+  <script src="selector.js"></script>
+</body>
+</html>
+

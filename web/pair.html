@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pair companion</title>
+<style>
+body{background:#000;color:white;font:16px "Segoe UI",sans-serif;margin:0;min-height:100vh;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;text-align:center}
+form{padding:16px}h1{font-size:22px}p{color:#aaa;font-size:14px}
+i{display:inline-block;background:white;width:22px;height:38px;border-radius:22px;margin:0 13px;box-shadow:0 0 15px #fff3}
+input,button{display:block;box-sizing:border-box;margin:12px auto;width:230px;border-radius:24px;padding:12px;border:0;font-size:16px}
+input{color:white;background:#191919;text-align:center;letter-spacing:8px}button{background:white;color:black;font-weight:bold}
+form{max-width:100%;box-sizing:border-box}input,button{max-width:100%}
+@media(max-height:340px){form{padding:6px}i{height:22px;width:13px}h1{font-size:17px;margin:4px}p{margin:5px}input,button{margin:6px auto;padding:9px}}
+@media(max-height:210px){i,h1{display:none}}
+</style></head><body>
+<form><i></i><i></i><h1>Pair your companion</h1>
+<p>Enter the code shown on your laptop.</p>
+<input aria-label="Pairing code" autocomplete="off" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required>
+<button>Connect</button><p role="status" id="result"></p></form>
+<script>
+document.forms[0].onsubmit=function(e){
+ e.preventDefault();
+ var xhr=new XMLHttpRequest();
+ xhr.open("POST","/pair");
+ xhr.setRequestHeader("X-Pair",document.querySelector("input").value);
+ xhr.onloadend=function(){
+   if(xhr.status===204) location.reload();
+   else document.getElementById("result").textContent=xhr.status===429?"Wait three seconds and try again.":"Check the code and try again.";
+ };
+ xhr.send();
+};
+</script></body></html>

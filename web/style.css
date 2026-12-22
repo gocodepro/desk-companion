@@ -1,0 +1,350 @@
+html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+main, #face, footer { display: flex; align-items: center; justify-content: center; }
+main { height: 100%; }
+#face { touch-action:manipulation; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+.eye { overflow:visible; flex:none; pointer-events:none; }
+.eye path { fill:white; }
+.eye .spark { fill:none; stroke:#fff; stroke-width:8; stroke-linecap:round; }
+.eye .dot { fill:#ff7575; }
+footer {
+  position: absolute; left: 0; right: 0; bottom: 14px;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  height: 48px; color: #aaaeb4; font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: .45px;
+}
+#status:before {
+  content: ""; display: inline-block; width: 7px; height: 7px;
+  margin: 0 9px 1px 0; border-radius: 50%; background: #e6bb70;
+}
+#status.online:before { background: #66eab0; box-shadow: 0 0 9px #37d89780; }
+#status.offline:before { background: #ff8377; }
+button {
+  position: absolute; right: 14px; right: calc(14px + env(safe-area-inset-right));
+  width: 48px; height: 48px; color: #909399; background: transparent; border: 0; cursor: pointer;
+}
+button:active, button:hover { color: white; }
+body { color: white; font: 15px "Segoe UI", Arial, sans-serif; }
+#clock { position: absolute; top: 3%; right: 2.5%; font-size: max(14px,2.2vmin); }
+#face { position: absolute; top: 31%; margin-top: -12.5vmin; }
+.eye { width: 14.5vmin; height: 25vmin; max-width: none; max-height: none;
+  margin: 0 7.8vmin; }
+#controls { position: absolute; top: 64%; transform: translateY(-50%);
+  display: flex; align-items: center; justify-content: center; }
+#controls button { position: static; padding: 0; color: white; touch-action: manipulation; }
+#controls button:disabled { opacity: .42; cursor: default; }
+#controls button.failed { color: #ff8377; }
+#controls svg { display: block; width: 24px; height: 24px; margin: auto; }
+#previous svg, #next svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linejoin: round; }
+#controls #playback {
+  width: 8vmin; height: 8vmin; min-width: 54px; min-height: 54px; margin: 0 6vmin;
+  border-radius: 50%; background: #161618; border: 1px solid #303033;
+  box-shadow: inset 4px 5px 10px #09090b, inset -3px -4px 8px #242426;
+}
+#controls #playback:active { box-shadow: inset 3px 5px 12px #000; }
+#media { position: absolute; top: 73%; width: 90%; text-align: center; line-height: 1.35; }
+#source { display: flex; align-items: center; justify-content: center; }
+#source svg { height: 1em; margin-right: .4em; }
+.spotify .yt, .youtube .sp { display: none; }
+#title, #artist { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#title { font-size: 1.42em; font-weight: 600; margin: .16em auto; }
+#artist, #timeline { color: #dadada; }
+#timeline:not([hidden]) { display: flex; align-items: center; justify-content: center;
+  width: 100%; max-width: 76vmin; margin: 2.7vh auto 0; font-size: .87em; font-variant-numeric: tabular-nums; }
+#track { flex: 1; margin: 0 1em; height: 4px; background: #353535; }
+#track, #fill { border-radius: 5px; }
+#fill { height: 100%; background: white; }
+footer { justify-content: flex-start; padding-left: 2.5%; color: white; letter-spacing: 0; }
+#expand { color: white; }
+@media (min-height: 720px) and (orientation: landscape) {
+  body, footer { font-size: 2.15vmin; }
+  #controls svg { width: 3vmin; height: 3vmin; }
+  #status:before { width: .65em; height: .65em; }
+  footer { bottom: 3%; }
+}
+@media (orientation: portrait) {
+  #face { top: 34%; margin-top: -15vmin; }
+  .eye { width: 18vmin; height: 30vmin; margin: 0 9vmin; }
+  #controls { top: 58%; }
+  #media { top: 67%; }
+  #timeline:not([hidden]) { max-width: 100%; }
+}
+@media (max-height: 719px) {
+  #controls { top: 56%; }
+  #media { top: 65%; font-size: 14px; }
+  footer { bottom: 0; }
+}
+@media (max-height: 480px) {
+  #face { top: 24%; }
+  #controls { top: 47%; }
+  #controls #playback { min-width: 44px; min-height: 44px; }
+  #media { top: 56%; font-size: 12px; }
+  #timeline:not([hidden]) { margin-top: 1vh; max-width: 88%; font-size: 11px; }
+  footer { height: 40px; font-size: 12px; }
+}
+@media (max-height: 340px) {
+  #media { line-height: 1.15; }
+  #title { margin: 1px auto; font-size: 15px; }
+}
+#face, #controls { left: 0; right: 0; }
+#media { left: 5%; }
+
+/* Focus view */
+#clock { right:auto; left:3%; }
+#openFocus, #backFocus, #focusPanel button {
+  width:auto; height:auto; color:white; font:inherit; font-size:14px;
+  border-radius:40px; padding:10px 16px; white-space:nowrap;
+}
+#openFocus, #backFocus { top:2%; right:3%; z-index:2; }
+#openFocus { border:1px solid #747474; }
+#openFocus svg { vertical-align:middle; margin-right:6px; }
+#backFocus { right:auto; left:1%; }
+.focus #clock, .focus #controls, .focus #media { display:none; }
+.focus footer { top:2%; bottom:auto; right:3%; left:auto; height:38px; font-size:12px; }
+.focus #expand { position:fixed; bottom:0; right:0; }
+.focus #face { right:46%; top:50%; margin-top:-12vmin; }
+.focus .eye { width:14vmin; height:24vmin; margin:0 5vmin; }
+#focusPanel:not([hidden]) {
+  position:absolute; top:10%; bottom:3%; left:49%; right:5%;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+}
+#dial {
+  position:relative; width:46vh; height:46vh; max-width:40vw; max-height:40vw;
+  touch-action:none; cursor:grab; border-radius:50%; user-select:none; -webkit-user-select:none;
+}
+#dial:active { cursor:grabbing; }
+#marks { width:100%; height:100%; }
+#knob, #knob:before, #knob:after, #knob i { position:absolute; display:block; }
+#knob {
+  top:9%; bottom:9%; left:9%; right:9%; border-radius:50%;
+  background:linear-gradient(150deg,#fff 12%,#e7e5e3 62%,#93918f);
+  box-shadow:inset 0 1px 3px white,inset 0 -4px 8px #0003;
+}
+#knob:before {
+  content:""; top:12%; left:12%; width:76%; height:76%; border-radius:50%;
+  background:radial-gradient(circle at 53% 61%,#e1dfdd,#f6f5f4 62%,#d4d1ce 70%);
+  box-shadow:0 1.7vh 2vh #0008,0 2px 4px #0004,inset 0 0 4px white;
+}
+#knob:after {
+  content:""; top:41%; left:41%; width:18%; height:18%; border-radius:50%;
+  background:radial-gradient(circle,#eee 0%,#ccc 14%,#080808 22%,#111 60%,#555);
+  box-shadow:0 .9vh 1.3vh #0007;
+}
+#knob i { inset:0; top:0; bottom:0; left:0; right:0; }
+#knob i:before { content:""; position:absolute; left:49.5%; width:1%; height:9%; background:#333; }
+#remaining { font:500 8vh/1.1 "Segoe UI",Arial,sans-serif; font-variant-numeric:tabular-nums; }
+#hint { font-size:13px; color:#bebebe; }
+#focusPanel button { position:static; min-width:110px; margin-top:1.8vh; padding:10px 20px; background:#202020; }
+#focusPanel #startFocus { background:white; color:black; min-width:170px; font-weight:600; }
+#startFocus:before { content:"\25B6"; margin-right:10px; }
+#startFocus.running:before { content:"II"; }
+@media (orientation:portrait) {
+  .focus #face { top:22%; right:0; }
+  #focusPanel:not([hidden]) { top:35%; bottom:4%; left:0; right:0; }
+  #dial { width:31vh; height:31vh; max-width:70vw; max-height:70vw; }
+  #remaining { font-size:6vh; }
+}
+@media (max-height:480px) {
+  #focusPanel:not([hidden]) { top:12%; }
+  #dial { width:40vh; height:40vh; }
+  #focusPanel button { font-size:12px; padding:8px 15px; }
+  #focusPanel #startFocus { min-width:135px; }
+  #hint { font-size:11px; }
+  #openFocus,#backFocus { font-size:12px; padding:7px 12px; }
+}
+
+#complete {
+  z-index:10; position:fixed; top:2%; left:2%; right:auto; width:auto; height:auto;
+  padding:8px 12px 8px 39px; border-radius:14px; background:#090b0a;
+  text-align:left; color:white; font:14px/1.4 "Segoe UI",Arial,sans-serif;
+  box-shadow:0 0 0 1px #222,0 5px 20px #0009;
+}
+#complete span {
+  position:absolute; top:10px; left:10px; background:#78efb7; color:#062517;
+  width:20px; line-height:20px; font-weight:bold; text-align:center; border-radius:50%;
+}
+#complete small { display:block; color:#b8b8b8; }
+#complete:not([hidden]) ~ #clock { visibility:hidden; }
+@media (prefers-reduced-motion:no-preference) {
+  #complete:not([hidden]) { animation:arrive .26s ease-out; }
+  @keyframes arrive { from { transform:translateY(-10px); opacity:0; } }
+}
+@media (max-width:360px) { #complete { font-size:12px; } }
+
+/* Right edge master volume. The rotated range keeps a 44px touch target. */
+#volume {
+  --length: 44vh;
+  position:fixed; z-index:5; top:49%; right:1.5vw;
+  right:calc(1.5vw + env(safe-area-inset-right)); width:44px;
+  height:166px; height:calc(var(--length) + 54px); transform:translateY(-50%);
+  color:#fff; user-select:none; -webkit-user-select:none;
+}
+.focus #volume, #volume[hidden] { display:none; }
+.volumeShell {
+  position:absolute; inset:0 4px; left:4px; right:4px; top:0; bottom:0;
+  background:#161618; border-radius:22px;
+  box-shadow:inset 3px 4px 8px #09090b,inset -3px -4px 7px #242426;
+}
+.volumeShell svg { position:absolute; width:16px; height:16px; left:10px; top:10px; }
+#volume .mute, #volume.quiet .waves { display:none; }
+#volume.quiet .mute { display:block; }
+.volumeTicks {
+  position:absolute; left:5px; top:36px; bottom:36px; width:4px;
+  background:repeating-linear-gradient(to top,#7778 0,#7778 1px,transparent 1px,transparent 7px);
+}
+#masterVolume,.volumeRail {
+  position:absolute; top:50%; left:50%; margin:0; border:0; padding:0;
+  transform:translate(-50%,-50%) rotate(-90deg);
+}
+.volumeRail {
+  width:94px; width:calc(var(--length) - 18px); height:5px; border-radius:6px;
+  background:#353535; box-shadow:inset 1px 1px 3px black,0 1px 1px #ffffff30;
+}
+#volumeFill { border-radius:6px; height:100%; background:#fff; }
+#masterVolume {
+  appearance:none; -webkit-appearance:none; width:112px; width:var(--length); height:44px;
+  background:transparent; touch-action:none; cursor:pointer;
+}
+#masterVolume::-webkit-slider-thumb {
+  appearance:none; -webkit-appearance:none; width:18px; height:18px; border-radius:50%;
+  background:linear-gradient(120deg,#ddd,#fff);
+  box-shadow:-2px 1px 4px #000b,inset 1px 1px 2px white;
+}
+#masterVolume::-moz-range-thumb {
+  width:18px; height:18px; border:0; border-radius:50%; background:white;
+  box-shadow:-2px 1px 4px #000b,inset 1px 1px 2px white;
+}
+#volumeValue { position:absolute; bottom:9px; width:100%; text-align:center; font:12px/16px "Segoe UI",Arial,sans-serif; }
+@media (orientation:portrait) {
+  #volume { --length:26vh; top:36%; right:1px; }
+}
+@media (max-height:340px) { #volume { --length:34vh; } }
+
+/* Older Android Chrome needs prefixed layout and fixed slider dimensions. */
+html { -webkit-text-size-adjust:100%; }
+[hidden] { display:none !important; }
+#face, #controls, #source, #timeline:not([hidden]), #focusPanel:not([hidden]), footer {
+  display:-webkit-flex; display:flex; -webkit-align-items:center;
+  -webkit-justify-content:center;
+}
+footer { -webkit-justify-content:flex-start; }
+#focusPanel { -webkit-flex-direction:column; }
+#track { -webkit-flex:1; }
+#controls { -webkit-transform:translateY(-50%); }
+#volume { -webkit-transform:translateY(-50%); }
+#masterVolume,.volumeRail { -webkit-transform:translate(-50%,-50%) rotate(-90deg); }
+#source .sp { width:1em; }
+#source .yt { width:1.4em; }
+@media (max-width:380px) and (orientation:portrait) {
+  #face { right:8%; top:31%; margin-top:-14vw; }
+  .eye { width:16vw; height:28vw; margin:0 8vw; }
+  #controls { top:54%; }
+  #controls #playback { margin:0 15px; min-height:46px; min-width:46px; }
+  #media { top:65%; font-size:13px; }
+  #title { font-size:17px; }
+  #volume { top:32%; --length:22vh; }
+  #openFocus,#backFocus { font-size:12px; padding:8px 10px; }
+  #clock { top:4%; font-size:13px; }
+  footer { bottom:0; height:40px; font-size:12px; }
+  #expand { right:1px; width:42px; height:40px; }
+  .focus #face { top:21%; right:0; margin-top:-11vw; }
+  #focusPanel:not([hidden]) { top:34%; bottom:3%; }
+  #dial { height:29vh; width:29vh; }
+  #focusPanel button { padding:8px 14px; margin-top:5px; }
+  #complete { font-size:11px; padding:6px 8px 6px 34px; }
+}
+@media (max-height:350px) and (orientation:landscape) {
+  #face { left:0; right:55%; top:49%; margin-top:-17vh; }
+  .eye { height:34vh; width:19vh; margin:0 4vw; }
+  #controls,#media { left:45%; right:12%; width:43%; }
+  #controls { top:35%; }
+  #controls #playback { margin:0 2vw; }
+  #controls svg { width:21px; height:21px; }
+  #media { top:49%; font-size:12px; line-height:1.2; }
+  #title { font-size:15px; margin:3px 0; }
+  #timeline:not([hidden]) { max-width:100%; margin-top:6px; }
+  #track { margin:0 6px; }
+  #volume { right:1px; }
+  #openFocus,#backFocus { padding:6px 10px; font-size:12px; }
+  #clock { font-size:13px; top:5%; }
+  footer { height:34px; font-size:11px; }
+  #expand { width:42px; height:36px; right:0; }
+  .focus #face { right:55%; margin-top:-12vh; }
+  #focusPanel:not([hidden]) { top:16%; bottom:2%; right:8%; left:43%; }
+  #dial { width:34vh; height:34vh; flex:none; -webkit-flex:none; }
+  #focusPanel button { margin-top:4px; padding:7px 12px; }
+  #hint { font-size:10px; }
+  .focus footer { height:26px; }
+  #complete { padding:4px 10px 4px 36px; font-size:11px; }
+}
+@media (max-height:250px) and (orientation:landscape) {
+  #hint { display:none; }
+  #controls { top:33%; }
+  #dial { width:31vh; height:31vh; }
+  #focusPanel button { margin-top:3px; padding:6px 12px; }
+}
+
+@media (max-height:480px) { #expand { height:36px; width:42px; right:1px; } }
+
+/* Compact handsets with browser chrome visible. Keep the right edge free for volume. */
+@media (max-width:380px) and (max-height:390px) and (orientation:portrait) {
+  #volume { top:32%; height:106px; }
+  #masterVolume { width:60px; }
+  .volumeRail { width:42px; }
+  .volumeShell { left:7px; right:7px; }
+  .volumeShell svg { left:7px; }
+  #face { right:14%; }
+  #controls { top:55%; }
+  #controls button { width:42px; height:42px; }
+  #controls #playback { min-width:42px; min-height:42px; margin:0 9px; }
+  #media { top:64%; font-size:12px; line-height:1.15; }
+  #title { font-size:15px; margin:2px 0; }
+  #timeline:not([hidden]) { margin-top:4px; }
+  footer { height:34px; }
+  #expand { height:34px; }
+  .focus #face { top:22%; }
+  #focusPanel:not([hidden]) { top:35%; bottom:2%; }
+  #dial { width:26vh; height:26vh; flex:none; -webkit-flex:none; }
+  #hint { display:none; }
+  #focusPanel #startFocus { min-width:130px; }
+  #focusPanel button { padding:7px 12px; }
+}
+@media (max-width:420px) and (orientation:landscape) {
+  #face { right:58%; margin-top:-13vh; }
+  .eye { width:14vh; height:26vh; margin:0 3vw; }
+  #controls,#media { left:41%; width:44%; right:auto; }
+  #controls button { width:40px; height:40px; flex:none; -webkit-flex:none; }
+  #controls #playback { margin:0 4px; min-width:40px; min-height:40px; }
+  #controls svg { width:18px; height:18px; }
+  #controls { top:34%; }
+  #title { font-size:14px; }
+  #openFocus,#backFocus { padding:5px 9px; }
+  #volume { height:110px; top:50%; }
+  #masterVolume { width:64px; }
+  .volumeRail { width:46px; }
+  .focus #face { margin-top:-12vh; }
+  #focusPanel:not([hidden]) { left:42%; right:11%; }
+  #focusPanel #startFocus { min-width:112px; }
+  #focusPanel button { font-size:11px; }
+}
+@media (max-width:310px) and (orientation:portrait) {
+  .focus #status { font-size:0; }
+  #complete { max-width:48%; padding:4px 5px; line-height:1.2; }
+  #complete span { display:none; }
+}
+@media (orientation:landscape) and (min-height:351px) {
+  #media { left:12%; width:76%; }
+}
+
+/* The greeting and the live companion share the same two eyes. */
+#intro {
+  position:fixed; z-index:100; left:0; top:0; width:100%; height:100%;
+  background:black; color:white; padding:0; border:0; touch-action:manipulation;
+}
+#face.waking { z-index:101; pointer-events:none; will-change:transform; }
+#greeting {
+  position:absolute; top:50%; margin-top:15vmin; left:0; width:100%;
+  text-align:center; font:400 7.5vmin/1.32 "Segoe UI",Arial,sans-serif;
+  letter-spacing:-.025em;
+}
+#greeting span { display:block; opacity:0; }
+#greeting strong { font-weight:700; }
